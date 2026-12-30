@@ -13,18 +13,17 @@ No toques todavia el sitio actual del cliente.
 
 | Campo | Valor |
 | --- | --- |
-| Framework | Express (u "Other"), no Vite |
-| Node | 22.x (el proyecto pide 22.13 o superior) |
+| Framework | Express (no permite comando de compilacion) |
+| Node | 22.x |
 | Root directory | la raiz del repositorio |
-| Build command | `npm run build` (la instalacion de dependencias es aparte) |
-| Output directory | vacio |
 | Entry file | `backend/src/server.js` |
 
-Si la pantalla muestra otros campos o no deja estos valores, detente y revisalo.
+La compilacion la hace el `postinstall` del package.json cuando existe `CONSTRUIR_SITIO=1`.
 
 ## 3. Variables de entorno
 Copialas de `backend/.env`:
 
+    CONSTRUIR_SITIO=1
     DATABASE_URL            (Session pooler de Supabase)
     JWT_SECRETO
     JWT_DURACION=8h

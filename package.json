@@ -16,6 +16,7 @@
     "dev:backend": "npm run dev --workspace backend",
     "dev:frontend": "npm run dev --workspace frontend",
     "build": "npm run build --workspace frontend",
+    "postinstall": "node -e \"if(process.env.CONSTRUIR_SITIO==='1')require('child_process').execSync('npm run build',{stdio:'inherit'})\"",
     "start": "node backend/src/server.js",
     "lint": "npm run lint --workspace frontend",
     "db:crear": "npm run db:crear --workspace backend",
