@@ -1,6 +1,9 @@
 /* Primero de todo: deja constancia en el log de que el proceso arranco */
 import './config/arranque.js'
 
+import { existsSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import express from 'express'
 import cors from 'cors'
 import { config } from './config/entorno.js'
@@ -17,6 +20,35 @@ const app = express()
 /* Render (y cualquier proxy) pone la IP real en X-Forwarded-For; el freno de login la necesita */
 app.set('trust proxy', 1)
 app.disable('x-powered-by')
+
+/*
+ * Despliegue en un solo servicio (Hostinger): si el sitio ya esta compilado,
+ * esta misma API lo sirve. Va antes de CORS porque son archivos publicos y el
+ * navegador puede pedirlos mandando Origin.
+ */
+const CARPETA_SITIO = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'frontend', 'dist')
+const haySitio = existsSync(join(CARPETA_SITIO, 'index.html'))
+
+if (haySitio) {
+	/* redirect: false porque /productos es a la vez una carpeta de fotos y una pagina */
+	app.use(
+		express.static(CARPETA_SITIO, {
+			index: false,
+			redirect: false,
+			setHeaders: (res, ruta) => {
+				if (/[\\/]assets[\\/]/.test(ruta)) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
+			},
+		})
+	)
+
+	/* Cualquier otra pagina devuelve index.html y React Router decide que mostrar */
+	app.use((req, res, siguiente) => {
+		const esPagina = ['GET', 'HEAD'].includes(req.method) && !/^\/(api|uploads|assets)(\/|$)/.test(req.path)
+		if (!esPagina) return siguiente()
+
+		res.sendFile('index.html', { root: CARPETA_SITIO, headers: { 'Cache-Control': 'no-cache' } })
+	})
+}
 
 /*
  * Solo se aceptan peticiones de los origenes declarados. Las herramientas sin

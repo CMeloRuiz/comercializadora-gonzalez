@@ -11,15 +11,10 @@ import { pedirConReintentos } from './peticion'
  * Sin VITE_API_URL las peticiones salen al mismo origen del sitio. En
  * desarrollo eso lo recoge el proxy de Vite (ver vite.config.js) y lo manda al
  * backend: asi no hay CORS ni direcciones que se desincronicen. En produccion
- * hay que definirla con la URL del servicio de la API.
+ * se deja vacia si la API sirve el sitio (Hostinger); solo se define cuando
+ * van en servicios separados (Render).
  */
 export const API = (import.meta.env.VITE_API_URL || '').trim().replace(/\/$/, '')
-
-if (import.meta.env.PROD && !API) {
-	console.error(
-		'[api] Falta VITE_API_URL en la compilacion: el sitio buscara la API en su propio dominio y no encontrara el catalogo.'
-	)
-}
 
 const VIGENCIA_MS = 60_000
 const cache = new Map()

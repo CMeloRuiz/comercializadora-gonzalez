@@ -9,7 +9,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "dev": "node --watch src/server.js",
+    "dev": "node --watch-path=src src/server.js",
     "start": "node src/server.js",
     "hash": "node src/scripts/generarHash.js",
     "hash:mostrar": "node src/scripts/generarHash.js --mostrar",
